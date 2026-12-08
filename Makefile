@@ -15,6 +15,8 @@ export SCCACHE_DIR ?= $(RUST_CACHE_DIR)/sccache
 export CCACHE_DIR ?= $(RUST_CACHE_DIR)/ccache
 
 ifeq ($(OS),Windows_NT)
+SHELL := cmd.exe
+.SHELLFLAGS := /D /E:ON /V:OFF /S /C
 _NULL := NUL
 _FAIL := exit /b 1
 else

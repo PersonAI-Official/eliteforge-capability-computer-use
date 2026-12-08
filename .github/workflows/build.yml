@@ -15,7 +15,7 @@ concurrency:
 jobs:
   build-native:
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         include:
           - name: windows-x86_64
@@ -63,6 +63,9 @@ jobs:
             native -> target
             packager -> target
 
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+
       - name: Install GNU Make on Windows
         if: runner.os == 'Windows'
         shell: pwsh
@@ -88,7 +91,7 @@ jobs:
       - name: Verify manifest and tag version
         shell: bash
         run: |
-          pkg_version=$(cargo pkgid --locked --offline --quiet --manifest-path packager/Cargo.toml -p tron-computer-use-packager | awk -F'[@#]' '{print $NF}')
+          pkg_version=$(cargo pkgid --locked --offline --quiet --manifest-path packager/Cargo.toml -p tron-computer-use-packager | tr -d '\r' | awk -F'[@#]' '{print $NF}')
           echo "Package version: $pkg_version"
           grep -Eq "\"version\"[[:space:]]*:[[:space:]]*\"${pkg_version}\"" manifest.json
           if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
