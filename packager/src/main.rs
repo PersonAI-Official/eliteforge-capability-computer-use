@@ -57,7 +57,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let root = stage.path();
     fs::create_dir_all(root.join("bin"))?;
     copy_tree(&source.join("skills"), &root.join("skills"))?;
-    for file in ["README.md", "CUA-LICENSE.md", "upstream.json"] {
+    for file in ["README.md", "README.zh-CN.md", "CUA-LICENSE.md", "upstream.json"] {
         fs::copy(source.join(file), root.join(file))?;
     }
     manifest.id = variant.id.clone();

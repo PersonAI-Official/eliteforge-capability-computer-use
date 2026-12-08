@@ -18,5 +18,5 @@
     {"id": "tron.computer-use.tools", "extension": "framework.tool-provider", "contract": "^1.0.0"},
     {"id": "tron.computer-use.skills", "extension": "framework.skills", "contract": "^1.0.0"}
   ],
-  "resources": ["README.md", "CUA-LICENSE.md", "upstream.json", "build-info.json"]
+  "resources": ["README.md", "README.zh-CN.md", "CUA-LICENSE.md", "upstream.json", "build-info.json"]
 }
