@@ -1,0 +1,212 @@
+name: Build Capability Packs
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+    tags: ['[0-9]*.[0-9]*.[0-9]*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build-native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-x86_64
+            os: windows-2022
+            target: windows
+            expected_glob: output/tron.computer-use.windows-x86_64-*.zip
+          - name: macos-aarch64
+            os: macos-latest
+            target: macos
+            expected_glob: output/tron.computer-use.macos-aarch64-*.zip
+          - name: linux-x86_64
+            os: ubuntu-24.04
+            target: linux
+            expected_glob: output/tron.computer-use.linux-x86_64-*.zip
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - name: Enable long paths on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name "LongPathsEnabled" -Value 1 -PropertyType DWORD -Force | Out-Null
+          git config --system core.longpaths true
+          git config --global core.longpaths true
+
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.95.0'
+          components: rustfmt, clippy
+
+      - name: Configure short Cargo paths on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          echo "CARGO_HOME=C:\c" >> $env:GITHUB_ENV
+          echo "CARGO_NET_GIT_FETCH_WITH_CLI=true" >> $env:GITHUB_ENV
+
+      - uses: mozilla-actions/sccache-action@v0.0.9
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            native -> target
+            packager -> target
+
+      - name: Install GNU Make on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command make -ErrorAction SilentlyContinue)) {
+            choco install make -y --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config cmake libwayland-dev libx11-dev libxi-dev libxtst-dev libxkbcommon-dev libssl-dev
+
+      - name: Verify macOS Silicon architecture
+        if: matrix.name == 'macos-aarch64'
+        run: |
+          arch=$(uname -m)
+          echo "Runner architecture: $arch"
+          test "$arch" = "arm64"
+
+      - name: Verify manifest and tag version
+        shell: bash
+        run: |
+          pkg_version=$(cargo pkgid --locked --offline --quiet --manifest-path packager/Cargo.toml -p tron-computer-use-packager | awk -F'[@#]' '{print $NF}')
+          echo "Package version: $pkg_version"
+          grep -Eq "\"version\"[[:space:]]*:[[:space:]]*\"${pkg_version}\"" manifest.json
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            test "${GITHUB_REF_NAME}" = "${pkg_version}"
+          fi
+
+      - run: make doctor
+      - run: make lint
+      - run: make build TARGET=${{ matrix.target }}
+
+      - name: Verify built capability archive
+        shell: bash
+        run: |
+          shopt -s nullglob
+          matches=( ${{ matrix.expected_glob }} )
+          if [ ${#matches[@]} -ne 1 ]; then
+            echo "Expected exactly one archive matching ${{ matrix.expected_glob }}, got ${#matches[@]}" >&2
+            exit 1
+          fi
+          echo "Built archive: ${matches[0]}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tron-computer-use-${{ matrix.name }}
+          path: ${{ matrix.expected_glob }}
+          if-no-files-found: error
+          retention-days: 14
+
+  build-wsl:
+    needs: build-native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.95.0'
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            packager -> target
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: tron-computer-use-windows-x86_64
+          path: windows-pack
+
+      - name: Fetch native crate metadata for upstream verification
+        run: cargo fetch --locked --manifest-path native/Cargo.toml
+
+      - name: Assemble WSL2 x86_64 capability pack
+        shell: bash
+        run: |
+          shopt -s nullglob
+          win_packs=( windows-pack/tron.computer-use.windows-x86_64-*.zip )
+          if [ ${#win_packs[@]} -ne 1 ]; then
+            echo "Expected one Windows x86_64 package, got ${#win_packs[@]}" >&2
+            exit 1
+          fi
+          make build TARGET=wsl COMPUTER_USE_WINDOWS_PACKAGE="${win_packs[0]}" SKIP_TESTS=true
+
+      - name: Verify WSL2 archive
+        shell: bash
+        run: |
+          shopt -s nullglob
+          matches=( output/tron.computer-use.wsl-x86_64-*.zip )
+          if [ ${#matches[@]} -ne 1 ]; then
+            echo "Expected exactly one WSL2 archive, got ${#matches[@]}" >&2
+            exit 1
+          fi
+          echo "Built archive: ${matches[0]}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tron-computer-use-wsl-x86_64
+          path: output/tron.computer-use.wsl-x86_64-*.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    if: ${{ !failure() && !cancelled() && github.ref_type == 'tag' }}
+    needs: [build-native, build-wsl]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Prepare release assets
+        run: |
+          mkdir -p release
+          shopt -s nullglob
+          for pattern in \
+            "artifacts/tron-computer-use-windows-x86_64/tron.computer-use.windows-x86_64-${GITHUB_REF_NAME}.zip" \
+            "artifacts/tron-computer-use-wsl-x86_64/tron.computer-use.wsl-x86_64-${GITHUB_REF_NAME}.zip" \
+            "artifacts/tron-computer-use-macos-aarch64/tron.computer-use.macos-aarch64-${GITHUB_REF_NAME}.zip" \
+            "artifacts/tron-computer-use-linux-x86_64/tron.computer-use.linux-x86_64-${GITHUB_REF_NAME}.zip"; do
+            matches=( $pattern )
+            if [ ${#matches[@]} -ne 1 ]; then
+              echo "Missing expected capability archive: $pattern" >&2
+              exit 1
+            fi
+            cp "${matches[0]}" release/
+          done
+          (cd release && sha256sum *.zip > SHA256SUMS)
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" release/* --title "${GITHUB_REF_NAME}" --verify-tag --generate-notes
