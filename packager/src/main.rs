@@ -270,7 +270,12 @@ fn validate_upstream(
                     .ok_or("invalid skill path")?,
             )
         };
-        if fs::read(original)? != bytes {
+        let original_bytes = fs::read(original)?;
+        let matches = original_bytes == bytes
+            || (cfg!(windows)
+                && String::from_utf8(original_bytes)
+                    .is_ok_and(|text| text.replace("\r\n", "\n").into_bytes() == bytes));
+        if !matches {
             return Err(format!("官方资源与 SDK 提交不一致：{path}").into());
         }
     }
