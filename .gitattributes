@@ -1,0 +1,4 @@
+* text=auto eol=lf
+CUA-LICENSE.md -text
+skills/** -text
+*.sh text eol=lf
