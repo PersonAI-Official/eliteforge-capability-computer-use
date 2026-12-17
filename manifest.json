@@ -2,8 +2,8 @@
   "manifest_version": 1,
   "id": "tron.computer-use",
   "name": "Computer Use · Cua Driver",
-  "version": "0.5.1",
-  "framework": "^1.0.0",
+  "version": "0.5.2",
+  "framework": "^1.0.13",
   "config_schema": {
     "type": "object",
     "required": ["lockDirectory"],

@@ -24,12 +24,12 @@ flowchart TD
 Responsibilities are split into three layers:
 
 - **Framework (`eliteforge-agent-framework`)**: Manages archive installation, SHA-256 verification, `config_schema` validation, isolated backend process lifecycles (`BackendInstance`), tool leases (`lease`), cancellation, and the `framework.tool-provider` / `framework.skills` extension contracts.
-- **Capability Pack Adapter (`native/` and `packager/`)**: Implements `CapabilityBackend`, maps Cua SDK's `inspect_host_tools` output into Framework `ToolCatalogEntry` items (including localized `tool-display.json` labels and `readOnlyHint` operation kinds), maps the embedded `cua-driver` documentation to Framework's `SkillProvider` contract, and enforces single-owner desktop control via `desktop.lock` and serialized execution.
+- **Capability Pack Adapter (`native/` and `packager/`)**: Implements `CapabilityBackend`, maps Cua SDK's `inspect_host_tools` output into Framework `ToolCatalogEntry` items (including `tool-display.json` labels and `readOnlyHint` operation kinds), maps the embedded `cua-driver` documentation to Framework's `SkillProvider` contract, and enforces single-owner desktop control via `desktop.lock` and serialized execution.
 - **Upstream Runtime (`trycua/cua`)**: Provides cross-platform desktop control and accessibility tree inspection compiled directly into the native binary, without MCP forwarding, standalone daemons, floating cursor overlays, or optional vision model installers.
 
 ## Upstream Dependencies and Skill Source
 
-- **SDK Dependency**: `native/Cargo.toml` pins `cua-driver-sdk` and `cua-driver-core` from `https://github.com/trycua/cua.git` by `git + rev`, locked in `native/Cargo.lock`. The current pinned commit is `ebea2f86f06add31e6ccac1d7a2f25d5d52de520` (`0.47.17`).
+- **SDK Dependency**: `native/Cargo.toml` pins `cua-driver-sdk` and `cua-driver-core` from `https://github.com/trycua/cua.git` by `git + rev`, locked in `native/Cargo.lock`. The current pinned commit is `2afa50dc61564ebc4ea2c7cdb273303c52044c7b` (`0.76.7`).
 - **Official Skill**: `skills/cua-driver/` is copied verbatim from `libs/cua-driver/rust/Skills/cua-driver/` at the same upstream commit, including `SKILL.md` and all supporting Markdown files. `upstream.json` records the repository, commit hash, SDK version, and per-file SHA-256 digests.
 - **Consistency Check**: During packaging, `packager` verifies that `native/Cargo.lock`, upstream source files, and local copies all match `upstream.json`. Any upstream update must update the SDK pin, lockfile, `upstream.json`, and skill files together.
 - **Licenses**: Upstream MIT license is preserved in [CUA-LICENSE.md](CUA-LICENSE.md); code in this repository is licensed under [LICENSE](LICENSE) (`AGPL-3.0-only`).
@@ -37,7 +37,7 @@ Responsibilities are split into three layers:
 ## Tools, Skills, and Configuration Contract
 
 - **Extension Implementations**:
-  - `tron.computer-use.tools` (`framework.tool-provider`): Exposes tools prefixed with `computer_*` (such as `computer_list_windows`). Operation kinds map strictly from `annotations.readOnlyHint`: `true` -> `Query`, `false` -> `Command`, omitted -> `Unknown`. `tool-display.json` supplies concise bilingual display names and descriptions.
+  - `tron.computer-use.tools` (`framework.tool-provider`): Exposes tools prefixed with `computer_*` (such as `computer_list_windows`). Operation kinds map strictly from `annotations.readOnlyHint`: `true` -> `Query`, `false` -> `Command`, omitted -> `Unknown`. `tool-display.json` supplies concise English display names and descriptions.
   - `tron.computer-use.skills` (`framework.skills`): Provides the `cua-driver` skill. `skill_load` returns the unmodified `SKILL.md`, `skill_read_resource` serves allowlisted supporting files, and the catalog summary stringifies nested vendor metadata to satisfy Framework's string-valued contract.
 - **Host Configuration Schema (`manifest.json`)**:
 
@@ -82,7 +82,7 @@ Cross-building or specifying a target variant:
 make build TARGET=macos COMPUTER_USE_RUST_TARGET=x86_64-apple-darwin
 
 # Assemble the WSL2 pack on non-Windows using a Windows pack of the same version and arch
-make build TARGET=wsl COMPUTER_USE_WINDOWS_PACKAGE=/path/to/tron.computer-use.windows-x86_64-0.5.1.zip
+make build TARGET=wsl COMPUTER_USE_WINDOWS_PACKAGE=/path/to/tron.computer-use.windows-x86_64-0.5.2.zip
 ```
 
 `make build` compiles the release native binary, verifies `upstream.json`, generates `build-info.json`, validates the archive via `CapabilityPackManager::install_bytes`, and—when running on the matching target host—launches `BackendInstance` to verify the RPC handshake and shutdown. Output path:
@@ -95,7 +95,7 @@ output/tron.computer-use.<target>-<arch>-<version>.zip
 
 ### GitHub Actions CI & Releases
 
-[.github/workflows/build.yml](.github/workflows/build.yml) triggers only on SemVer tags without a `v` prefix (e.g. `0.5.1`) or manual `workflow_dispatch`. It builds `windows-x86_64`, `wsl-x86_64`, `macos-aarch64`, and `linux-x86_64`, and publishes a GitHub Release with `SHA256SUMS` on tag pushes.
+[.github/workflows/build.yml](.github/workflows/build.yml) triggers only on SemVer tags without a `v` prefix (e.g. `0.5.2`) or manual `workflow_dispatch`. It builds `windows-x86_64`, `wsl-x86_64`, `macos-aarch64`, and `linux-x86_64`, and publishes a GitHub Release with `SHA256SUMS` on tag pushes.
 
 ## Windows + WSL2 Variant
 

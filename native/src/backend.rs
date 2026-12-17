@@ -53,10 +53,7 @@ pub fn tool_catalog() -> Result<Vec<fw::ToolCatalogEntry>, RpcFault> {
                 })
                 .with_display_resource(include_str!("../tool-display.json")),
                 domain_code: Some("tron.computer-use".into()),
-                category: Some(fw::ToolCategory::named(
-                    "tron.computer-use",
-                    "Computer Use",
-                )),
+                category: Some(fw::ToolCategory::named("tron.computer-use", "Computer Use")),
             })
         })
         .collect()

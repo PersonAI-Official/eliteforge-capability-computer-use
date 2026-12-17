@@ -8,6 +8,10 @@
       "name": "List windows",
       "description": "List windows."
     },
+    "tron.computer-use.agent_display": {
+      "name": "Manage virtual display",
+      "description": "Manage a virtual display."
+    },
     "tron.computer-use.get_window_state": {
       "name": "Read window",
       "description": "Read window."
@@ -108,6 +112,10 @@
       "name": "Cursor style",
       "description": "Cursor style."
     },
+    "tron.computer-use.set_agent_cursor_badge": {
+      "name": "Cursor label",
+      "description": "Show or hide the cursor label."
+    },
     "tron.computer-use.get_agent_cursor_state": {
       "name": "Cursor state",
       "description": "Cursor state."
@@ -180,6 +188,10 @@
       "name": "Use page pointer",
       "description": "Use page pointer."
     },
+    "tron.computer-use.browser_motion_policy": {
+      "name": "Set browser motion",
+      "description": "Set browser motion."
+    },
     "tron.computer-use.start_recording": {
       "name": "Start recording",
       "description": "Start recording."
@@ -204,10 +216,6 @@
       "name": "Start session",
       "description": "Start session."
     },
-    "tron.computer-use.escalate_session": {
-      "name": "Expand session",
-      "description": "Expand session."
-    },
     "tron.computer-use.get_session": {
       "name": "Read session",
       "description": "Read session."
@@ -215,10 +223,6 @@
     "tron.computer-use.list_sessions": {
       "name": "List sessions",
       "description": "List sessions."
-    },
-    "tron.computer-use.get_session_state": {
-      "name": "Session scope",
-      "description": "Session scope."
     },
     "tron.computer-use.end_session": {
       "name": "End session",
