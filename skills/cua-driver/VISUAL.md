@@ -1,5 +1,11 @@
 # Optional visual-region parsing
 
+> **Embedded host runtime:** this pack exposes native `computer_*` tools only.
+> There is no `cua-driver` executable, CLI, daemon, or MCP server here: do not
+> search for or run one, and ignore this upstream guide's CLI, installation,
+> update, daemon, and permission-grant commands. Use the corresponding
+> `computer_*` tool and follow [SKILL.md](SKILL.md).
+
 > **Frozen: no new work.** This capability is in maintenance only. It is not part of the default agent workflow; use it only when the user explicitly asks for visual-region parsing or `jev-use`.
 
 Use `parse_visual_regions` when a current Cua Driver screenshot contains useful

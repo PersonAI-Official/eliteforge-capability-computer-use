@@ -1,5 +1,11 @@
 # Embedding cua-driver in your application without introducing new permissions
 
+> **Embedded host runtime:** this pack exposes native `computer_*` tools only.
+> There is no `cua-driver` executable, CLI, daemon, or MCP server here: do not
+> search for or run one, and ignore this upstream guide's CLI, installation,
+> update, daemon, and permission-grant commands. Use the corresponding
+> `computer_*` tool and follow [SKILL.md](SKILL.md).
+
 This guide is for teams shipping a macOS app (an "agent harness") that wants
 cua-driver's background computer-use and agent-cursor overlay **inside their
 own app**, without shipping a second app bundle and without their users ever

@@ -1,5 +1,12 @@
 # cua-driver: macOS specifics
 
+> **Embedded host runtime:** this pack exposes native `computer_*` tools only.
+> There is no `cua-driver` executable, CLI, daemon, or MCP server here: do not
+> search for or run one, and ignore this upstream guide's CLI, installation,
+> update, daemon, and permission-grant commands. Ask the user to grant
+> Accessibility and Screen Recording to the host app, then restart it. Use the
+> corresponding `computer_*` tool and follow [SKILL.md](SKILL.md).
+
 This file is the macOS-specific extension to `SKILL.md`.
 The cross-platform core (snapshot invariant, CLI/MCP defaults,
 behavior matrix, canonical loop, pixel-click contract, common error

@@ -30,15 +30,15 @@ Responsibilities are split into three layers:
 ## Upstream Dependencies and Skill Source
 
 - **SDK Dependency**: `native/Cargo.toml` pins `cua-driver-sdk` and `cua-driver-core` from `https://github.com/trycua/cua.git` by `git + rev`, locked in `native/Cargo.lock`. The current pinned commit is `2afa50dc61564ebc4ea2c7cdb273303c52044c7b` (`0.76.7`).
-- **Official Skill**: `skills/cua-driver/` is copied verbatim from `libs/cua-driver/rust/Skills/cua-driver/` at the same upstream commit, including `SKILL.md` and all supporting Markdown files. `upstream.json` records the repository, commit hash, SDK version, and per-file SHA-256 digests.
-- **Consistency Check**: During packaging, `packager` verifies that `native/Cargo.lock`, upstream source files, and local copies all match `upstream.json`. Any upstream update must update the SDK pin, lockfile, `upstream.json`, and skill files together.
+- **Skill, Adapted for the Embedded Host**: `skills/cua-driver/` starts from `libs/cua-driver/rust/Skills/cua-driver/` at the same upstream commit. The pack rewrites the skill for its embedded runtime: the catalog description and `SKILL.md`/`RUNTIME.md` tell the agent to call the host's native `computer_*` tools and explicitly forbid searching for, installing, or running a `cua-driver` binary, CLI, daemon, or MCP server. Every other guide carries the same embedded-host notice at the top; upstream prose is kept for reference. `upstream.json` records the repository, commit hash, SDK version, upstream baseline digests (`files`), and the files intentionally adapted from that baseline (`adaptations`).
+- **Consistency Check**: During packaging, `packager` verifies that `native/Cargo.lock` matches the pinned upstream revision, that the upstream checkout matches the recorded baseline digests, that unadapted local files are byte-identical to upstream, and that every adapted file still names the same upstream baseline (an upstream change in an adapted file fails the build until the adaptation is reviewed). Any upstream update must update the SDK pin, lockfile, `upstream.json`, and skill files together.
 - **Licenses**: Upstream MIT license is preserved in [CUA-LICENSE.md](CUA-LICENSE.md); code in this repository is licensed under [LICENSE](LICENSE) (`AGPL-3.0-only`).
 
 ## Tools, Skills, and Configuration Contract
 
 - **Extension Implementations**:
   - `tron.computer-use.tools` (`framework.tool-provider`): Exposes tools prefixed with `computer_*` (such as `computer_list_windows`). Operation kinds map strictly from `annotations.readOnlyHint`: `true` -> `Query`, `false` -> `Command`, omitted -> `Unknown`. `tool-display.json` supplies concise English display names and descriptions.
-  - `tron.computer-use.skills` (`framework.skills`): Provides the `cua-driver` skill. `skill_load` returns the unmodified `SKILL.md`, `skill_read_resource` serves allowlisted supporting files, and the catalog summary stringifies nested vendor metadata to satisfy Framework's string-valued contract.
+  - `tron.computer-use.skills` (`framework.skills`): Provides the embedded-host `cua-driver` skill. `skill_load` returns the pack's `SKILL.md`, `skill_read_resource` serves allowlisted supporting files (both compiled from the same `skills/cua-driver/` files that are installed on disk), and the catalog summary stringifies nested vendor metadata to satisfy Framework's string-valued contract.
 - **Host Configuration Schema (`manifest.json`)**:
 
 ```json
@@ -82,7 +82,7 @@ Cross-building or specifying a target variant:
 make build TARGET=macos COMPUTER_USE_RUST_TARGET=x86_64-apple-darwin
 
 # Assemble the WSL2 pack on non-Windows using a Windows pack of the same version and arch
-make build TARGET=wsl COMPUTER_USE_WINDOWS_PACKAGE=/path/to/tron.computer-use.windows-x86_64-0.5.2.zip
+make build TARGET=wsl COMPUTER_USE_WINDOWS_PACKAGE=/path/to/tron.computer-use.windows-x86_64-0.5.3.zip
 ```
 
 `make build` compiles the release native binary, verifies `upstream.json`, generates `build-info.json`, validates the archive via `CapabilityPackManager::install_bytes`, and—when running on the matching target host—launches `BackendInstance` to verify the RPC handshake and shutdown. Output path:
@@ -95,7 +95,7 @@ output/tron.computer-use.<target>-<arch>-<version>.zip
 
 ### GitHub Actions CI & Releases
 
-[.github/workflows/build.yml](.github/workflows/build.yml) triggers only on SemVer tags without a `v` prefix (e.g. `0.5.2`) or manual `workflow_dispatch`. It builds `windows-x86_64`, `wsl-x86_64`, `macos-aarch64`, and `linux-x86_64`, and publishes a GitHub Release with `SHA256SUMS` on tag pushes.
+[.github/workflows/build.yml](.github/workflows/build.yml) triggers only on SemVer tags without a `v` prefix (e.g. `0.5.3`) or manual `workflow_dispatch`. It builds `windows-x86_64`, `wsl-x86_64`, `macos-aarch64`, and `linux-x86_64`, and publishes a GitHub Release with `SHA256SUMS` on tag pushes.
 
 ## Windows + WSL2 Variant
 

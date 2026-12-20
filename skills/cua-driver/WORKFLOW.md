@@ -1,5 +1,13 @@
 # Observe, act, verify
 
+> **Embedded host runtime:** this pack exposes native `computer_*` tools only.
+> There is no `cua-driver` executable, CLI, daemon, or MCP server here: do not
+> search for or run one, and ignore this upstream guide's `cua-driver <tool>`
+> command examples, CLI configuration commands, installation, update, daemon,
+> and permission-grant commands. Use the corresponding `computer_*` tool (for
+> example `cua-driver click` becomes `computer_click`) and follow
+> [SKILL.md](SKILL.md).
+
 ## Choose the route
 
 Name the user's postcondition and any method constraint before acting.

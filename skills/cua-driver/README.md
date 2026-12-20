@@ -1,5 +1,11 @@
 # Cua Driver agent skill
 
+> **Embedded host runtime:** this pack exposes native `computer_*` tools only.
+> There is no `cua-driver` executable, CLI, daemon, or MCP server here: do not
+> search for or run one, and ignore this upstream guide's CLI, installation,
+> update, daemon, and permission-grant commands. Use the corresponding
+> `computer_*` tool and follow [SKILL.md](SKILL.md).
+
 This cross-agent skill teaches an AI agent to operate native applications on
 macOS, Windows, and Linux with the
 [`cua-driver`](https://github.com/trycua/cua/tree/main/libs/cua-driver/rust)

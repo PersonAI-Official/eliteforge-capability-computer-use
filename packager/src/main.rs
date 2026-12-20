@@ -256,12 +256,17 @@ fn validate_upstream(
     let files = upstream["files"]
         .as_object()
         .ok_or("missing upstream file hashes")?;
+    let adaptations = upstream["adaptations"]
+        .as_object()
+        .ok_or("missing upstream skill adaptations")?;
+    for path in adaptations.keys() {
+        if !files.contains_key(path) {
+            return Err(format!("upstream.json adaptations 包含未知的上游文件：{path}").into());
+        }
+    }
     for (path, digest) in files {
         eliteforge_agent_capability_runtime::safe_relative(path)?;
-        let bytes = fs::read(source.join(path))?;
-        if Some(hash(&bytes).as_str()) != digest.as_str() {
-            return Err(format!("官方资源已被修改：{path}").into());
-        }
+        let local = fs::read(source.join(path))?;
         let original = if path == "CUA-LICENSE.md" {
             rust.join("../../../LICENSE.md")
         } else {
@@ -271,12 +276,31 @@ fn validate_upstream(
             )
         };
         let original_bytes = fs::read(original)?;
-        let matches = original_bytes == bytes
-            || (cfg!(windows)
-                && String::from_utf8(original_bytes)
-                    .is_ok_and(|text| text.replace("\r\n", "\n").into_bytes() == bytes));
-        if !matches {
-            return Err(format!("官方资源与 SDK 提交不一致：{path}").into());
+        let mut baseline = original_bytes;
+        if cfg!(windows)
+            && let Ok(text) = String::from_utf8(baseline.clone())
+        {
+            baseline = text.replace("\r\n", "\n").into_bytes();
+        }
+        if Some(hash(&baseline).as_str()) != digest.as_str() {
+            return Err(format!("官方上游资源与 upstream.json 基线不一致：{path}").into());
+        }
+        // Adapted files carry an embedded-host rewrite and are intentionally
+        // different from upstream. Their upstream baseline stays pinned by
+        // `files`; the check below makes an upstream bump stop here until the
+        // adaptation has been reviewed against the new text.
+        if !adaptations.contains_key(path) && local != baseline {
+            return Err(
+                format!("官方资源已被修改且未在 upstream.json adaptations 中声明：{path}").into(),
+            );
+        }
+    }
+    for (path, baseline) in adaptations {
+        if files.get(path) != Some(baseline) {
+            return Err(format!(
+                "已适配技能的上游基线已变化：{path}；请复核嵌入式宿主改写并同步 upstream.json"
+            )
+            .into());
         }
     }
     Ok(())

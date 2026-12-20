@@ -1,5 +1,11 @@
 # Browser automation
 
+> **Embedded host runtime:** this pack exposes native `computer_*` tools only.
+> There is no `cua-driver` executable, CLI, daemon, or MCP server here: do not
+> search for or run one, and ignore this upstream guide's CLI, installation,
+> update, daemon, and permission-grant commands. Use the corresponding
+> `computer_*` tool and follow [SKILL.md](SKILL.md).
+
 Use this guide for page content in Chromium-family browsers and Electron.
 Browser chrome, permission prompts, downloads, file pickers, and unsupported
 engines remain native windows: inspect and operate them with

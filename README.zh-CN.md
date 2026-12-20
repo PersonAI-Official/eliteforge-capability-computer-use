@@ -30,15 +30,15 @@ flowchart TD
 ## 上游依赖与技能来源
 
 - **SDK 依赖**：`native/Cargo.toml` 通过 `git + rev` 引用 `https://github.com/trycua/cua.git` 的 `cua-driver-sdk` 与 `cua-driver-core`，由 `native/Cargo.lock` 锁定；当前固定提交为 `2afa50dc61564ebc4ea2c7cdb273303c52044c7b`，对应 SDK 版本 `0.76.7`。
-- **官方技能**：`skills/cua-driver/` 原样同步自同一上游提交的 `libs/cua-driver/rust/Skills/cua-driver/`，包含 `SKILL.md` 及全部配套 Markdown 文档。`upstream.json` 记录仓库地址、提交哈希、SDK 版本和逐文件 SHA-256。
-- **一致性校验**：`packager` 打包时会同时核对 `native/Cargo.lock` 中实际的 Git 提交、官方源文件与本地副本哈希；更新上游时需同步更新依赖锁定版本、`upstream.json` 与技能副本。
+- **面向嵌入式宿主的技能**：`skills/cua-driver/` 以同一上游提交的 `libs/cua-driver/rust/Skills/cua-driver/` 为基线，并为本能力包的嵌入式运行时改写。技能目录描述与 `SKILL.md` / `RUNTIME.md` 明确要求模型直接调用宿主提供的 `computer_*` 原生工具，禁止查找、安装或运行 `cua-driver` 二进制、CLI、守护进程或 MCP 服务器；其余配套文档顶部也带有同一嵌入式宿主提示，正文保留上游内容供参考。`upstream.json` 记录仓库地址、提交哈希、SDK 版本、上游基线摘要（`files`）以及有意改写的文件（`adaptations`）。
+- **一致性校验**：`packager` 打包时会核对 `native/Cargo.lock` 中实际的 Git 提交、上游检出内容是否匹配基线摘要、未适配的本地文件是否与上游逐字节一致，以及适配文件是否仍固定在同一上游基线（上游改动了已适配文件时会阻止打包，直到复核并同步适配）。更新上游时需同步更新依赖锁定版本、`upstream.json` 与技能副本。
 - **许可声明**：上游 MIT 许可保留在 [CUA-LICENSE.md](CUA-LICENSE.md)，本仓库实现遵循 [LICENSE](LICENSE)（AGPL-3.0-only）。
 
 ## 工具、技能与配置契约
 
 - **扩展实现**：
   - `tron.computer-use.tools`（`framework.tool-provider`）：以 `computer_*` 命名暴露工具（例如 `computer_list_windows`），工具操作类型按上游 `annotations.readOnlyHint` 映射为 `Query`（`true`）、`Command`（`false`）或 `Unknown`；`tool-display.json` 提供英文简称与简介。
-  - `tron.computer-use.skills`（`framework.skills`）：提供 `cua-driver` 技能，`skill_load` 返回原始 `SKILL.md`，`skill_read_resource` 按内置白名单读取配套文档，目录摘要把嵌套厂商元数据序列化为字符串以符合 Framework 契约。
+  - `tron.computer-use.skills`（`framework.skills`）：提供嵌入式宿主版 `cua-driver` 技能，`skill_load` 返回本能力包的 `SKILL.md`，`skill_read_resource` 按内置名单读取配套文档（与安装目录 `skills/cua-driver/` 下的文件来自同一份源码并在编译时内嵌），目录摘要把嵌套厂商元数据序列化为字符串以符合 Framework 契约。
 - **宿主配置 Schema（`manifest.json`）**：
 
 ```json
@@ -82,7 +82,7 @@ make build    # 按当前主机与架构构建能力包 ZIP（输出到 output/�
 make build TARGET=macos COMPUTER_USE_RUST_TARGET=x86_64-apple-darwin
 
 # 在非 Windows 环境下基于同版本同架构 Windows 包组装 WSL2 包
-make build TARGET=wsl COMPUTER_USE_WINDOWS_PACKAGE=/path/to/tron.computer-use.windows-x86_64-0.5.2.zip
+make build TARGET=wsl COMPUTER_USE_WINDOWS_PACKAGE=/path/to/tron.computer-use.windows-x86_64-0.5.3.zip
 ```
 
 打包流程会自动编译 release 原生二进制、核对 `upstream.json`、生成 `build-info.json`，并通过 `CapabilityPackManager::install_bytes` 校验归档完整性；在目标本机环境下还会进一步启动 `BackendInstance` 完成 RPC 握手与关闭验证。产物输出在：
@@ -95,7 +95,7 @@ output/tron.computer-use.<target>-<arch>-<version>.zip
 
 ### GitHub Actions 自动构建
 
-[.github/workflows/build.yml](.github/workflows/build.yml) 仅在推送不带 `v` 前缀的 SemVer tag（如 `0.5.2`）或手动 `workflow_dispatch` 时触发，构建 `windows-x86_64`、`wsl-x86_64`、`macos-aarch64` 与 `linux-x86_64` 四个变体，并在 tag 触发时自动创建附带 `SHA256SUMS` 的 GitHub Release。
+[.github/workflows/build.yml](.github/workflows/build.yml) 仅在推送不带 `v` 前缀的 SemVer tag（如 `0.5.3`）或手动 `workflow_dispatch` 时触发，构建 `windows-x86_64`、`wsl-x86_64`、`macos-aarch64` 与 `linux-x86_64` 四个变体，并在 tag 触发时自动创建附带 `SHA256SUMS` 的 GitHub Release。
 
 ## Windows + WSL2 变体
 

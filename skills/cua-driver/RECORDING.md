@@ -1,5 +1,11 @@
 # Recording and replay
 
+> **Embedded host runtime:** this pack exposes native `computer_*` tools only.
+> There is no `cua-driver` executable, CLI, daemon, or MCP server here: do not
+> search for or run one, and ignore this upstream guide's CLI, installation,
+> update, daemon, and permission-grant commands. Use the corresponding
+> `computer_*` tool and follow [SKILL.md](SKILL.md).
+
 Record only when the user requests it. Keep the recording controls and actions
 on one persistent MCP connection; see [RUNTIME.md](RUNTIME.md). When the actions
 pass a `session` label, you may pass the same label to `start_recording`.

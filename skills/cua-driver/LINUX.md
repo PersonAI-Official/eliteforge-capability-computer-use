@@ -1,5 +1,12 @@
 # cua-driver: Linux
 
+> **Embedded host runtime:** this pack exposes native `computer_*` tools only.
+> There is no `cua-driver` executable, CLI, daemon, or MCP server here: do not
+> search for or run one, and ignore this upstream guide's CLI, installation,
+> update, daemon, and permission-grant commands. Ask the user to grant OS
+> permissions to the host app instead. Use the corresponding `computer_*` tool
+> and follow [SKILL.md](SKILL.md).
+
 Start with `cua-driver doctor` in the graphical user's session. X11,
 XWayland, and native Wayland expose different capture and input facilities;
 successful discovery does not prove either input delivery or window capture.

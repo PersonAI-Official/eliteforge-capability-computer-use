@@ -16,5 +16,18 @@
     "skills/cua-driver/WINDOWS.md": "904d94279bbcd7c1192c58d8ca6b6213a361abdfef798fa8df37e2d7f6daa1c6",
     "skills/cua-driver/WORKFLOW.md": "0d76b2515f092d20d83618e7b9045dad072918d225b992186392851296f353cd",
     "CUA-LICENSE.md": "c0779290c1d4783169aa3dbfb55feb505e563ef8a004bbf55298ceffcfbda8d9"
+  },
+  "adaptations": {
+    "skills/cua-driver/BROWSER.md": "a898f4640b827694acb23b7c4c20af7ddb93befb6576a611022079ed8a950c6a",
+    "skills/cua-driver/EMBEDDING.md": "2e601a02b0a6a6f09ebb7366299fb59be609216f42443d4be97ccbb9ff3470a0",
+    "skills/cua-driver/LINUX.md": "b4343a67ccd831713a98085ff31743704368778885f6ec5734a51ec2f6a923d0",
+    "skills/cua-driver/MACOS.md": "14563f9c72f6ba5e0ffaa492d92bee0c98454570cff54460620e1670af4a0079",
+    "skills/cua-driver/README.md": "ac61b12f47f6578741b50ebc38bd472e32a06490a2f486578a2aa49cb5e35ec6",
+    "skills/cua-driver/RECORDING.md": "2eee60dc1b0f93bfa6fb55a9b5dc1545af0b39f6f4d41f253f16e59894dfaf54",
+    "skills/cua-driver/RUNTIME.md": "8468827630a48ed991a6ba1aefa4c93dfb1da78ccda88f5ee399b91d5efa7b3c",
+    "skills/cua-driver/SKILL.md": "2e78b1e1a911dffa3ce7234b15cb79b7ab016e4eaeac29f8536633f7a5c4db40",
+    "skills/cua-driver/VISUAL.md": "732962783ca01353887a3a131bd8760619ff042f89933e9077b9fa3ecfc32cf1",
+    "skills/cua-driver/WINDOWS.md": "904d94279bbcd7c1192c58d8ca6b6213a361abdfef798fa8df37e2d7f6daa1c6",
+    "skills/cua-driver/WORKFLOW.md": "0d76b2515f092d20d83618e7b9045dad072918d225b992186392851296f353cd"
   }
 }

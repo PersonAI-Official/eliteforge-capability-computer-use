@@ -2,21 +2,52 @@
   "manifest_version": 1,
   "id": "tron.computer-use",
   "name": "Computer Use · Cua Driver",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "framework": "^1.0.13",
   "config_schema": {
     "type": "object",
-    "required": ["lockDirectory"],
+    "required": [
+      "lockDirectory"
+    ],
     "additionalProperties": false,
     "properties": {
-      "lockDirectory": {"type": "string", "minLength": 1}
+      "lockDirectory": {
+        "type": "string",
+        "minLength": 1,
+        "title": "Lock directory",
+        "description": "Directory used by computer-use drivers to coordinate running sessions.",
+        "default": "~/.tron/computer-use/"
+      }
     }
   },
-  "skills": ["skills"],
-  "backend": {"executables": {"native": "bin/tron-computer-use"}, "args": ["backend"]},
-  "implementations": [
-    {"id": "tron.computer-use.tools", "extension": "framework.tool-provider", "contract": "^1.0.0"},
-    {"id": "tron.computer-use.skills", "extension": "framework.skills", "contract": "^1.0.0"}
+  "skills": [
+    "skills"
   ],
-  "resources": ["README.md", "README.zh-CN.md", "CUA-LICENSE.md", "upstream.json", "build-info.json"]
+  "backend": {
+    "executables": {
+      "native": "bin/tron-computer-use"
+    },
+    "args": [
+      "backend"
+    ]
+  },
+  "implementations": [
+    {
+      "id": "tron.computer-use.tools",
+      "extension": "framework.tool-provider",
+      "contract": "^1.0.0"
+    },
+    {
+      "id": "tron.computer-use.skills",
+      "extension": "framework.skills",
+      "contract": "^1.0.0"
+    }
+  ],
+  "resources": [
+    "README.md",
+    "README.zh-CN.md",
+    "CUA-LICENSE.md",
+    "upstream.json",
+    "build-info.json"
+  ]
 }

@@ -2,10 +2,51 @@ use eliteforge_agent_capability_runtime::RpcFault;
 use eliteforge_agent_core::{SkillCatalog, SkillDetail, SkillFile, SkillResource, SkillSummary};
 use serde_json::Value;
 
-// Only the public, compiled-in resource accessors are reused. No MCP server is
-// started and no protocol requests are passed to the upstream MCP adapter.
+// The pack ships an embedded-host edition of the skill. These are the same
+// files the installer puts under skills/cua-driver/, compiled in so the
+// framework.skills implementation and the filesystem skill source always agree.
+// No MCP server is started and no protocol requests are passed to the upstream
+// MCP adapter.
+const FILES: &[(&str, &str)] = &[
+    (
+        "BROWSER.md",
+        include_str!("../../skills/cua-driver/BROWSER.md"),
+    ),
+    (
+        "EMBEDDING.md",
+        include_str!("../../skills/cua-driver/EMBEDDING.md"),
+    ),
+    ("LINUX.md", include_str!("../../skills/cua-driver/LINUX.md")),
+    ("MACOS.md", include_str!("../../skills/cua-driver/MACOS.md")),
+    (
+        "README.md",
+        include_str!("../../skills/cua-driver/README.md"),
+    ),
+    (
+        "RECORDING.md",
+        include_str!("../../skills/cua-driver/RECORDING.md"),
+    ),
+    (
+        "RUNTIME.md",
+        include_str!("../../skills/cua-driver/RUNTIME.md"),
+    ),
+    ("SKILL.md", include_str!("../../skills/cua-driver/SKILL.md")),
+    (
+        "VISUAL.md",
+        include_str!("../../skills/cua-driver/VISUAL.md"),
+    ),
+    (
+        "WORKFLOW.md",
+        include_str!("../../skills/cua-driver/WORKFLOW.md"),
+    ),
+    (
+        "WINDOWS.md",
+        include_str!("../../skills/cua-driver/WINDOWS.md"),
+    ),
+];
+
 fn files() -> &'static [(&'static str, &'static str)] {
-    cua_driver_core::mcp_skills::embedded_files()
+    FILES
 }
 
 fn summary() -> Result<SkillSummary, RpcFault> {
@@ -96,4 +137,33 @@ pub fn call(operation: &str, params: &Value) -> Result<Value, RpcFault> {
 
 fn encode(value: impl serde::Serialize) -> Result<Value, RpcFault> {
     serde_json::to_value(value).map_err(|error| RpcFault::new(error.to_string()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn serves_embedded_host_skill() {
+        let markdown = source("SKILL.md").unwrap();
+        assert!(markdown.contains("Embedded host runtime"));
+        assert!(markdown.contains("computer_get_window_state"));
+        assert!(!markdown.contains("Check installation and capabilities"));
+        assert!(summary().unwrap().description.contains("embedded"));
+    }
+
+    #[test]
+    fn every_skill_resource_is_embedded() {
+        assert_eq!(files().len(), 11);
+        for (name, markdown) in files() {
+            assert!(!markdown.trim().is_empty(), "{name} is empty");
+            if *name == "SKILL.md" {
+                continue;
+            }
+            assert!(
+                markdown.contains("Embedded host runtime"),
+                "{name} is missing the embedded-host notice"
+            );
+        }
+    }
 }

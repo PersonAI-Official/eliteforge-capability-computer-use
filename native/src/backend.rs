@@ -12,7 +12,7 @@ use std::{
 const TOOLS: &str = "tron.computer-use.tools";
 const SKILLS: &str = "tron.computer-use.skills";
 const PREFIX: &str = "tron.computer-use.";
-const GUIDANCE: &str = "Use this native computer_* tool directly; no global cua-driver or MCP server is needed. Load the cua-driver skill for guidance. After an uncertain action, observe before retrying.";
+const GUIDANCE: &str = "Embedded native computer_* tool: call it directly. This environment has no cua-driver binary, CLI, daemon, or MCP server; do not search for, install, or start one. Load the cua-driver skill for guidance. After an uncertain action, observe before retrying.";
 
 pub fn inventory() -> Value {
     CuaDriver::inspect_host_tools(DriverHostOptions {
