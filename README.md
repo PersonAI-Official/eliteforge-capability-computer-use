@@ -32,7 +32,7 @@ Responsibilities are split into three layers:
 - **SDK Dependency**: `native/Cargo.toml` pins `cua-driver-sdk` and `cua-driver-core` from `https://github.com/trycua/cua.git` by `git + rev`, locked in `native/Cargo.lock`. The current pinned commit is `2afa50dc61564ebc4ea2c7cdb273303c52044c7b` (`0.76.7`).
 - **Skill, Adapted for the Embedded Host**: `skills/cua-driver/` starts from `libs/cua-driver/rust/Skills/cua-driver/` at the same upstream commit. The pack rewrites the skill for its embedded runtime: the catalog description and `SKILL.md`/`RUNTIME.md` tell the agent to call the host's native `computer_*` tools and explicitly forbid searching for, installing, or running a `cua-driver` binary, CLI, daemon, or MCP server. Every other guide carries the same embedded-host notice at the top; upstream prose is kept for reference. `upstream.json` records the repository, commit hash, SDK version, upstream baseline digests (`files`), and the files intentionally adapted from that baseline (`adaptations`).
 - **Consistency Check**: During packaging, `packager` verifies that `native/Cargo.lock` matches the pinned upstream revision, that the upstream checkout matches the recorded baseline digests, that unadapted local files are byte-identical to upstream, and that every adapted file still names the same upstream baseline (an upstream change in an adapted file fails the build until the adaptation is reviewed). Any upstream update must update the SDK pin, lockfile, `upstream.json`, and skill files together.
-- **Licenses**: Upstream MIT license is preserved in [CUA-LICENSE.md](CUA-LICENSE.md); code in this repository is licensed under [LICENSE](LICENSE) (`AGPL-3.0-only`).
+- **Licenses**: Upstream MIT license is preserved in [CUA-LICENSE.md](CUA-LICENSE.md); code in this repository is licensed under [LICENSE](LICENSE) (`LicenseRef-MITNA-1.0`).
 
 ## Tools, Skills, and Configuration Contract
 
@@ -128,3 +128,19 @@ bin/tron-computer-use call <tool> <json> --lock-directory <path>
 ```
 
 When installed via `CapabilityPackManager`, executable permissions are applied automatically by Framework; when unpacking manually on Unix, preserve executable bits on the entrypoint.
+
+## License
+
+<p>
+  <a href="LICENSE">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/mitna/logo-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="assets/mitna/logo-light.svg">
+      <img alt="MITNA-1.0: MIT + NO ANTHROPIC License" src="assets/mitna/logo-dark.svg" height="40">
+    </picture>
+  </a>
+  <br>
+  <a href="LICENSE"><img alt="MITNA-1.0: NO ANTHROPIC" src="assets/mitna/badge.svg"></a>
+</p>
+
+[MIT + NO ANTHROPIC License (MITNA-1.0)](LICENSE) (`LicenseRef-MITNA-1.0`)

@@ -32,7 +32,7 @@ flowchart TD
 - **SDK 依赖**：`native/Cargo.toml` 通过 `git + rev` 引用 `https://github.com/trycua/cua.git` 的 `cua-driver-sdk` 与 `cua-driver-core`，由 `native/Cargo.lock` 锁定；当前固定提交为 `2afa50dc61564ebc4ea2c7cdb273303c52044c7b`，对应 SDK 版本 `0.76.7`。
 - **面向嵌入式宿主的技能**：`skills/cua-driver/` 以同一上游提交的 `libs/cua-driver/rust/Skills/cua-driver/` 为基线，并为本能力包的嵌入式运行时改写。技能目录描述与 `SKILL.md` / `RUNTIME.md` 明确要求模型直接调用宿主提供的 `computer_*` 原生工具，禁止查找、安装或运行 `cua-driver` 二进制、CLI、守护进程或 MCP 服务器；其余配套文档顶部也带有同一嵌入式宿主提示，正文保留上游内容供参考。`upstream.json` 记录仓库地址、提交哈希、SDK 版本、上游基线摘要（`files`）以及有意改写的文件（`adaptations`）。
 - **一致性校验**：`packager` 打包时会核对 `native/Cargo.lock` 中实际的 Git 提交、上游检出内容是否匹配基线摘要、未适配的本地文件是否与上游逐字节一致，以及适配文件是否仍固定在同一上游基线（上游改动了已适配文件时会阻止打包，直到复核并同步适配）。更新上游时需同步更新依赖锁定版本、`upstream.json` 与技能副本。
-- **许可声明**：上游 MIT 许可保留在 [CUA-LICENSE.md](CUA-LICENSE.md)，本仓库实现遵循 [LICENSE](LICENSE)（AGPL-3.0-only）。
+- **许可声明**：上游 MIT 许可保留在 [CUA-LICENSE.md](CUA-LICENSE.md)，本仓库实现遵循 [LICENSE](LICENSE)（`LicenseRef-MITNA-1.0`）。
 
 ## 工具、技能与配置契约
 
@@ -128,3 +128,19 @@ bin/tron-computer-use call <tool> <json> --lock-directory <path>
 ```
 
 通过 `CapabilityPackManager` 安装后，入口执行权限由 Framework 安装器自动设置；手动解压时需自行保留 Unix 可执行权限。
+
+## License
+
+<p>
+  <a href="LICENSE">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/mitna/logo-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="assets/mitna/logo-light.svg">
+      <img alt="MITNA-1.0: MIT + NO ANTHROPIC License" src="assets/mitna/logo-dark.svg" height="40">
+    </picture>
+  </a>
+  <br>
+  <a href="LICENSE"><img alt="MITNA-1.0: NO ANTHROPIC" src="assets/mitna/badge.svg"></a>
+</p>
+
+[MIT + NO ANTHROPIC License (MITNA-1.0)](LICENSE) (`LicenseRef-MITNA-1.0`)

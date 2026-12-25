@@ -2,7 +2,7 @@
 name = "tron-computer-use"
 version = "0.5.3"
 edition = "2024"
-license = "AGPL-3.0-only"
+license-file = "LICENSE"
 publish = false
 
 [dependencies]
