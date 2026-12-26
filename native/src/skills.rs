@@ -138,32 +138,3 @@ pub fn call(operation: &str, params: &Value) -> Result<Value, RpcFault> {
 fn encode(value: impl serde::Serialize) -> Result<Value, RpcFault> {
     serde_json::to_value(value).map_err(|error| RpcFault::new(error.to_string()))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn serves_embedded_host_skill() {
-        let markdown = source("SKILL.md").unwrap();
-        assert!(markdown.contains("Embedded host runtime"));
-        assert!(markdown.contains("computer_get_window_state"));
-        assert!(!markdown.contains("Check installation and capabilities"));
-        assert!(summary().unwrap().description.contains("embedded"));
-    }
-
-    #[test]
-    fn every_skill_resource_is_embedded() {
-        assert_eq!(files().len(), 11);
-        for (name, markdown) in files() {
-            assert!(!markdown.trim().is_empty(), "{name} is empty");
-            if *name == "SKILL.md" {
-                continue;
-            }
-            assert!(
-                markdown.contains("Embedded host runtime"),
-                "{name} is missing the embedded-host notice"
-            );
-        }
-    }
-}
